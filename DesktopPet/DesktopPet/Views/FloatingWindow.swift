@@ -29,9 +29,9 @@ class FloatingPanel: NSPanel {
     }
 }
 
-struct FloatingWindowView: View {
-    @StateObject private var petModel = PetModel()
-    @State private var window: FloatingPanel?
+struct PetContentView: View {
+    @ObservedObject var petModel: PetModel
+    let window: FloatingPanel
     @State private var currentPosition: NSPoint = .zero
     @State private var targetPosition: NSPoint = .zero
     @State private var isWalking = false
@@ -40,7 +40,7 @@ struct FloatingWindowView: View {
         PetSceneView(petModel: petModel)
             .frame(width: 180, height: 180)
             .onAppear {
-                setupWindow()
+                setupInitialPosition()
                 startWalkingBehavior()
             }
             .overlay(alignment: .topTrailing) {
@@ -69,30 +69,10 @@ struct FloatingWindowView: View {
         }
     }
     
-    private func setupWindow() {
-        let screenSize = NSScreen.main?.frame.size ?? NSSize(width: 1920, height: 1080)
-        let windowSize = NSSize(width: 180, height: 180)
-        let initialX = (screenSize.width - windowSize.width) / 2
-        let initialY: CGFloat = 80
-        
-        let panel = FloatingPanel(
-            contentRect: NSRect(
-                x: initialX,
-                y: initialY,
-                width: windowSize.width,
-                height: windowSize.height
-            )
-        )
-        
-        let hostingView = NSHostingView(rootView: self)
-        panel.contentView = hostingView
-        
-        panel.makeKeyAndOrderFront(nil as NSApplication?)
-        panel.orderFrontRegardless()
-        
-        self.window = panel
-        self.currentPosition = NSPoint(x: initialX, y: initialY)
-        self.targetPosition = self.currentPosition
+    private func setupInitialPosition() {
+        let frame = window.frame
+        currentPosition = NSPoint(x: frame.origin.x, y: frame.origin.y)
+        targetPosition = currentPosition
     }
     
     private func startWalkingBehavior() {
@@ -111,7 +91,6 @@ struct FloatingWindowView: View {
     
     private func updatePosition() {
         guard isWalking else { return }
-        guard let window = window else { return }
         
         let dx = targetPosition.x - currentPosition.x
         let dy = targetPosition.y - currentPosition.y
