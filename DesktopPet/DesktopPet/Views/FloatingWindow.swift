@@ -124,29 +124,30 @@ struct PetContentView: View {
             
             let screenSize = NSScreen.main?.frame.size ?? NSSize(width: 1920, height: 1080)
             let windowSize: CGFloat = 180
+            let dockHeight: CGFloat = 80
             
-            let edge = Int.random(in: 0...3)
+            let random = Int.random(in: 0...10)
             
-            switch edge {
-            case 0:
+            switch random {
+            case 0...7:
                 targetPosition = NSPoint(
                     x: CGFloat.random(in: 0...screenSize.width - windowSize),
-                    y: 60
+                    y: dockHeight
                 )
-            case 1:
+            case 8:
                 targetPosition = NSPoint(
-                    x: CGFloat.random(in: 0...screenSize.width - windowSize),
-                    y: screenSize.height - windowSize - 30
+                    x: 10,
+                    y: CGFloat.random(in: dockHeight...dockHeight + 100)
                 )
-            case 2:
+            case 9:
                 targetPosition = NSPoint(
-                    x: 20,
-                    y: CGFloat.random(in: 60...screenSize.height - windowSize - 30)
+                    x: screenSize.width - windowSize - 10,
+                    y: CGFloat.random(in: dockHeight...dockHeight + 100)
                 )
             default:
                 targetPosition = NSPoint(
-                    x: screenSize.width - windowSize - 20,
-                    y: CGFloat.random(in: 60...screenSize.height - windowSize - 30)
+                    x: CGFloat.random(in: 0...screenSize.width - windowSize),
+                    y: screenSize.height - windowSize - 10
                 )
             }
         }
